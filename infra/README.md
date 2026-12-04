@@ -6,7 +6,7 @@ Compose files, Dockerfiles, host cron, and the systemd unit for DRT. Local devel
 
 | File | Where | What runs |
 | --- | --- | --- |
-| `docker-compose.yml` | Laptop | Postgres 13 (host **5433**), Redis 7 (host **6380**), Mailpit (localhost **1025** / **8025**) |
+| `docker-compose.yml` | Laptop | Postgres 17 (host **5433**), Redis 7 (host **6380**), Mailpit (localhost **1025** / **8025**) |
 | `docker-compose.prod.yml` | `drt-test` and a future prod host | gunicorn backend, Next.js, nginx, Postgres, Redis. Mailpit only with `--profile testing`. |
 
 Ports 5433 / 6380 avoid colliding with ContextHub (5432 / 6379) on the same machine.
@@ -22,6 +22,28 @@ docker compose -f infra/docker-compose.prod.yml --profile testing up -d --build
 ```
 
 Remote Compose always injects `../.env.production`. Staging vs production is values inside that file (`TESTING_MODE`, `ENVIRONMENT`, real vs sandbox SMTP) — not a different Compose file.
+
+### Upgrading from Postgres 13
+
+Django 5.2 needs PostgreSQL 14 or later, so both compose files run `postgres:17`. A data volume created by Postgres 13 does not start under 17 (major versions do not share a data format): dump it with the old image, then restore into a fresh volume.
+
+The site is down from `down` to the last `up`. On the remote host, from the repo root:
+
+```bash
+C="docker compose -f infra/docker-compose.prod.yml"
+# 1. Before pulling this change (still postgres:13): dump. POSTGRES_* come from
+#    .env.production inside the container, hence sh -c with single quotes.
+$C exec -T postgres sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > drt.dump
+$C down
+docker volume rm drt-prod_prod_db_data      # the old Postgres 13 data; keep drt.dump until step 3 works
+# 2. Pull this change; postgres:17 initialises an empty volume from .env.production.
+$C up -d postgres
+# 3. Restore, then start everything.
+$C exec -T postgres sh -c 'pg_restore -U "$POSTGRES_USER" -d "$POSTGRES_DB" --no-owner' < drt.dump
+$C up -d --build
+```
+
+A laptop database with nothing to keep can simply be recreated: `docker compose -f infra/docker-compose.yml down -v`.
 
 ## Images
 

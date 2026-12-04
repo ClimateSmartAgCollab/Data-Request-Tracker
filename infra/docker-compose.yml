@@ -8,7 +8,7 @@ name: drt
 
 services:
   postgres:
-    image: postgres:13
+    image: postgres:17
     container_name: drt-postgres
     environment:
       POSTGRES_DB: drt

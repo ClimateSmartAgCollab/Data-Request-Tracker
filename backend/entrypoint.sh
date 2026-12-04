@@ -1,5 +1,7 @@
 #!/bin/sh
-# set -e
+# A failed migrate or collectstatic must stop the container, not start gunicorn on a
+# half-migrated schema. Steps allowed to fail say so with `|| ...`.
+set -e
 
 # Wait for the database to be ready before migrating
 if [ ! -z "$POSTGRES_HOST" ]; then

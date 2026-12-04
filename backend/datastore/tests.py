@@ -75,7 +75,12 @@ def _fake_fetch_file_from_github(path):
 class WarmGithubCacheTests(TestCase):
     def setUp(self):
         cache.clear()
-        env = patch.dict(os.environ, {"DATASTORE_BACKEND": "github"})
+        # The GitHub warm path refuses to run without GITHUB_API_URL; the
+        # fetch itself is mocked, so any value will do.
+        env = patch.dict(os.environ, {
+            "DATASTORE_BACKEND": "github",
+            "GITHUB_API_URL": "https://api.github.test/repos/x/y/contents",
+        })
         env.start()
         self.addCleanup(env.stop)
 

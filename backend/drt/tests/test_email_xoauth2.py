@@ -177,6 +177,19 @@ class XOAuth2BackendTests(SimpleTestCase):
         self.assertEqual(post.call_count, 2)
 
     @patch("drt_core.mail.requests.post")
+    def test_token_request_runs_outside_the_cache_lock(self, post):
+        """A slow token endpoint must not block other threads' cache lookups."""
+        held_during_request = []
+
+        def request(*args, **kwargs):
+            held_during_request.append(drt_mail._token_cache_lock.locked())
+            return token_response("tok-1")
+
+        post.side_effect = request
+        self.assertEqual(self.send(), 1)
+        self.assertEqual(held_during_request, [False])
+
+    @patch("drt_core.mail.requests.post")
     def test_rejected_token_raises_with_the_server_reason(self, post):
         post.return_value = token_response("tok-not-allowed")
 

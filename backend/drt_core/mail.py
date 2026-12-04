@@ -42,36 +42,43 @@ class OAuthTokenError(smtplib.SMTPException):
 def fetch_oauth_token(token_url: str, client_id: str, client_secret: str, scope: str = "",
                       timeout: float | None = 30) -> str:
     """Access token from the OAuth2 client credentials grant, cached until
-    shortly before it expires. `scope` is sent only when non-empty."""
+    shortly before it expires. `scope` is sent only when non-empty.
+
+    The lock covers only the cache: the token request runs outside it, so a
+    slow or unreachable token endpoint does not block sends that could use a
+    cached token. Concurrent misses may each request a token; the last one
+    stored wins, and every one of them is valid.
+    """
     key = (token_url, client_id, scope)
     with _token_cache_lock:
         cached = _token_cache.get(key)
         if cached and cached[1] > time.monotonic():
             return cached[0]
 
-        data = {
-            "grant_type": "client_credentials",
-            "client_id": client_id,
-            "client_secret": client_secret,
-        }
-        if scope:
-            data["scope"] = scope
-        try:
-            response = requests.post(token_url, data=data, timeout=timeout)
-            payload = response.json()
-        except (requests.RequestException, ValueError) as e:
-            raise OAuthTokenError(f"SMTP OAuth token request failed: {e}") from e
+    data = {
+        "grant_type": "client_credentials",
+        "client_id": client_id,
+        "client_secret": client_secret,
+    }
+    if scope:
+        data["scope"] = scope
+    try:
+        response = requests.post(token_url, data=data, timeout=timeout)
+        payload = response.json()
+    except (requests.RequestException, ValueError) as e:
+        raise OAuthTokenError(f"SMTP OAuth token request failed: {e}") from e
 
-        if response.status_code != 200 or "access_token" not in payload:
-            error = payload.get("error_description") or payload.get("error")
-            raise OAuthTokenError(
-                f"Failed to obtain SMTP OAuth token ({response.status_code}): {error}"
-            )
+    if response.status_code != 200 or "access_token" not in payload:
+        error = payload.get("error_description") or payload.get("error")
+        raise OAuthTokenError(
+            f"Failed to obtain SMTP OAuth token ({response.status_code}): {error}"
+        )
 
-        expires_in = int(payload.get("expires_in", 3600))
-        expires_at = time.monotonic() + max(expires_in - TOKEN_EXPIRY_MARGIN_SECONDS, 0)
+    expires_in = int(payload.get("expires_in", 3600))
+    expires_at = time.monotonic() + max(expires_in - TOKEN_EXPIRY_MARGIN_SECONDS, 0)
+    with _token_cache_lock:
         _token_cache[key] = (payload["access_token"], expires_at)
-        return payload["access_token"]
+    return payload["access_token"]
 
 
 def clear_oauth_token_cache() -> None:

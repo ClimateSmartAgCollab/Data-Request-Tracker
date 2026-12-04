@@ -86,6 +86,7 @@ App behavior follows `TESTING_MODE` and `ENVIRONMENT` inside the file, not the f
 | `GITHUB_API_URL` / `GITHUB_TOKEN` | Datastore repo (`https://api.github.com/repos/OWNER/REPO/contents`) |
 | `EMAIL_*` / `TESTING_INBOX_URL` | SMTP config; Mailpit inbox URL for dev/staging |
 | `EMAIL_TIMEOUT` | SMTP hang bound in seconds (default `10`) |
+| `EMAIL_AUTH_METHOD` | `password` (default) or `xoauth2`: optional OAuth2 SMTP login with `EMAIL_OAUTH_*`, for servers that refuse passwords ([guide](docs/IMPLEMENTATION_GUIDE.md), step 7.3) |
 | `FRONTEND_BASE_URL` | Deep links in emails |
 | `TESTING_MODE` / `ENVIRONMENT` | Sandbox banner vs production; log label |
 | `NEXT_PUBLIC_API_URL` | Frontend → API (`frontend/.env.local`) |

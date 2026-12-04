@@ -71,11 +71,25 @@ CACHES = {
     }
 }
 
-EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
 EMAIL_HOST = _required("EMAIL_HOST")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
 EMAIL_HOST_USER = _required("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = _required("EMAIL_HOST_PASSWORD")
+# password (default): SMTP login with EMAIL_HOST_PASSWORD.
+# xoauth2 (option): OAuth2 client credentials token, for servers that refuse
+# passwords (e.g. Microsoft 365); see drt_core/mail.py and .env.example.
+EMAIL_AUTH_METHOD = os.environ.get("EMAIL_AUTH_METHOD", "password").strip().lower()
+if EMAIL_AUTH_METHOD == "password":
+    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+    EMAIL_HOST_PASSWORD = _required("EMAIL_HOST_PASSWORD")
+elif EMAIL_AUTH_METHOD == "xoauth2":
+    EMAIL_BACKEND = "drt_core.mail.XOAuth2EmailBackend"
+    EMAIL_HOST_PASSWORD = ""
+    EMAIL_OAUTH_TOKEN_URL = _required("EMAIL_OAUTH_TOKEN_URL")
+    EMAIL_OAUTH_CLIENT_ID = _required("EMAIL_OAUTH_CLIENT_ID")
+    EMAIL_OAUTH_CLIENT_SECRET = _required("EMAIL_OAUTH_CLIENT_SECRET")
+    EMAIL_OAUTH_SCOPE = os.environ.get("EMAIL_OAUTH_SCOPE", "")
+else:
+    raise ImproperlyConfigured("EMAIL_AUTH_METHOD must be 'password' or 'xoauth2'")
 EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "True") == "True"
 DEFAULT_FROM_EMAIL = _required("DEFAULT_FROM_EMAIL")
 EMAIL_TIMEOUT = int(os.environ.get("EMAIL_TIMEOUT", "10"))

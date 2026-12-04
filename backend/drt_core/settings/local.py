@@ -37,6 +37,14 @@ CSRF_COOKIE_SAMESITE = "Lax"
 CSRF_COOKIE_HTTPONLY = False
 
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
+# Optional: EMAIL_AUTH_METHOD=xoauth2 (and EMAIL_OAUTH_*) to log in with OAuth2.
+EMAIL_AUTH_METHOD = os.environ.get("EMAIL_AUTH_METHOD", "password").strip().lower()
+if EMAIL_AUTH_METHOD == "xoauth2":
+    EMAIL_BACKEND = "drt_core.mail.XOAuth2EmailBackend"
+EMAIL_OAUTH_TOKEN_URL = os.environ.get("EMAIL_OAUTH_TOKEN_URL", "")
+EMAIL_OAUTH_CLIENT_ID = os.environ.get("EMAIL_OAUTH_CLIENT_ID", "")
+EMAIL_OAUTH_CLIENT_SECRET = os.environ.get("EMAIL_OAUTH_CLIENT_SECRET", "")
+EMAIL_OAUTH_SCOPE = os.environ.get("EMAIL_OAUTH_SCOPE", "")
 EMAIL_HOST = os.environ.get("EMAIL_HOST", "127.0.0.1")
 EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "1025"))
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")

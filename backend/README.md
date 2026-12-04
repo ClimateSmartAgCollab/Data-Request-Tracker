@@ -1,6 +1,6 @@
 # Backend (Django)
 
-Django 5.1 API for negotiations, magic-link auth, conditions generation, and the ContextHub (default) / GitHub (rollback) datastore gateway. Global install, env catalog, and `npm run dev` live in the [root README](../README.md). System shape: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
+Django 5.2 API for negotiations, magic-link auth, conditions generation, and the ContextHub (default) / GitHub (rollback) datastore gateway. Global install, env catalog, and `npm run dev` live in the [root README](../README.md). System shape: [docs/ARCHITECTURE.md](../docs/ARCHITECTURE.md).
 
 ## Why it is separate
 
@@ -8,7 +8,7 @@ This package is the source of truth for negotiation state (PostgreSQL), in-reque
 
 ## Prerequisites
 
-- Python **3.12 or 3.13** (Django 5.1). `npm run setup:backend` prefers those versions on PATH (Windows `py` launcher included).
+- Python **3.12 or 3.13** (Django 5.2). `npm run setup:backend` prefers those versions on PATH (Windows `py` launcher included).
 - PostgreSQL, or `USE_SQLITE=true` for laptop-only SQLite
 - Redis (Django cache)
 

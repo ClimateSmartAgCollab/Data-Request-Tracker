@@ -19,7 +19,7 @@ This repository is the **Data Hub** implementation of DRT. The platform itself i
 | Layer | Stack |
 | --- | --- |
 | Frontend | Next.js 15 (App Router), TypeScript, MUI |
-| Backend | Django 5.1, Django REST Framework |
+| Backend | Django 5.2, Django REST Framework |
 | Data | PostgreSQL (negotiation state), Redis (cache), ContextHub default / GitHub rollback (questionnaires, conditions, metadata) |
 | Infra | Docker Compose; remote stack adds gunicorn, nginx, and host cron |
 

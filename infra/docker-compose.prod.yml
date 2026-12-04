@@ -86,7 +86,7 @@ services:
     restart: unless-stopped
 
   postgres:
-    image: postgres:13
+    image: postgres:17
     container_name: drt-prod-postgres
     env_file:
       - ../.env.production

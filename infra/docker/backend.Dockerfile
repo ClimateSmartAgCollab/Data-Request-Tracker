@@ -19,14 +19,17 @@ RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh \
     && chmod +x /usr/local/bin/entrypoint.sh
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]
 
-COPY --chown=1000:root . .
-# Some platforms (OpenShift, Kubernetes with a restricted security context) run
-# the container as an arbitrary UID in group 0. The entrypoint writes
-# collectstatic output under /usr/src at startup, so group 0 needs the same
-# permissions as the owner. Harmless where the container runs as 1000.
+# The code stays owned by root: the running user can read it, not change it.
+COPY . .
+# At runtime the app writes only STATIC_ROOT (collectstatic in the entrypoint)
+# and MEDIA_ROOT, by default /usr/src/static and /usr/src/media. They belong to
+# UID 1000 and group 0 with the same permissions for both, because some
+# platforms (OpenShift, Kubernetes with a restricted security context) run the
+# container as an arbitrary UID in group 0. A DJANGO_STATIC_ROOT or
+# DJANGO_MEDIA_ROOT elsewhere must be made writable the same way (or mounted).
 RUN mkdir -p /usr/src/static /usr/src/media \
-    && chown -R 1000:root /usr/src \
-    && chmod -R g=u /usr/src
+    && chown -R 1000:root /usr/src/static /usr/src/media \
+    && chmod -R g=u /usr/src/static /usr/src/media
 USER 1000
 
 EXPOSE 8000

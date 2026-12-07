@@ -419,6 +419,24 @@ EMAIL_HOST_PASSWORD=your-smtp-password
 DEFAULT_FROM_EMAIL=noreply@yourdomain.com
 ```
 
+#### Optional: SMTP with OAuth2 (XOAUTH2)
+
+Some SMTP servers refuse password logins and only accept an OAuth2 access token (Microsoft 365, for example). Set `EMAIL_AUTH_METHOD=xoauth2` and DRT gets a token from your provider with the client credentials grant, then logs in with `AUTH XOAUTH2`. `EMAIL_HOST_PASSWORD` is not used; `EMAIL_HOST_USER` is the mailbox the OAuth2 client may send as. Leaving `EMAIL_AUTH_METHOD` unset keeps the password login above.
+```bash
+EMAIL_AUTH_METHOD=xoauth2
+EMAIL_HOST=smtp.office365.com
+EMAIL_PORT=587
+EMAIL_USE_TLS=True
+EMAIL_HOST_USER=noreply@yourdomain.com
+DEFAULT_FROM_EMAIL=noreply@yourdomain.com
+EMAIL_OAUTH_TOKEN_URL=https://login.microsoftonline.com/<tenant-id>/oauth2/v2.0/token
+EMAIL_OAUTH_CLIENT_ID=<application-id>
+EMAIL_OAUTH_CLIENT_SECRET=<client-secret>
+# Sent only when set; Microsoft 365 requires this value.
+EMAIL_OAUTH_SCOPE=https://outlook.office365.com/.default
+```
+For Microsoft 365, the OAuth2 client is an Entra app registration with the `SMTP.SendAsApp` application permission (admin consent), registered as a service principal in Exchange Online with access to the sending mailbox, and SMTP AUTH enabled on that mailbox.
+
 ### 7.4 Customize Email and Conditions Templates
 
 **Email content** is built in Python, not HTML files. Edit the helpers in `backend/drt/utils/email_helpers.py`:
